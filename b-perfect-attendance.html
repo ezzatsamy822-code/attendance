@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>B-Perfect | تسجيل الحضور</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --pr:#0f2d52;--pr-l:#e6f0fa;--ac:#1d6fc4;
+  --ok:#1a7a40;--ok-l:#d5f5e3;
+  --danger:#b52b2b;--danger-l:#fde8e6;
+  --warn:#c47a11;--warn-l:#fef5e7;
+  --bg:#eef2f7;--card:#fff;--border:#cad5e6;
+  --text:#0a1929;--text2:#3d5068;
+  --r:12px;
+}
+body{
+  font-family:'Segoe UI',Tahoma,Arial,sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;display:flex;flex-direction:column;
+  max-width:480px;margin:0 auto;
+}
+
+/* HEADER */
+.header{
+  background:linear-gradient(135deg,#0f2d52 0%,#1d6fc4 100%);
+  color:#fff;padding:20px 20px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.header h1{font-size:18px;font-weight:700;letter-spacing:.5px}
+.header p{font-size:11px;opacity:.7;margin-top:2px}
+.logo{font-size:26px}
+
+/* CLOCK */
+.clock-box{
+  background:var(--pr);color:#fff;
+  text-align:center;padding:16px;
+  border-bottom:3px solid var(--ac);
+}
+.clock-time{font-size:38px;font-weight:800;letter-spacing:2px;font-variant-numeric:tabular-nums}
+.clock-date{font-size:13px;opacity:.75;margin-top:4px}
+
+/* BODY */
+.body{flex:1;padding:16px;display:flex;flex-direction:column;gap:14px}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.card-title{font-size:13px;font-weight:700;color:var(--pr);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+
+/* INPUT */
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;font-weight:700;color:var(--text2)}
+.field input{
+  padding:12px 14px;border:1.5px solid var(--border);border-radius:8px;
+  font-size:16px;color:var(--text);background:#fff;outline:none;
+  font-family:inherit;transition:border-color .18s;
+}
+.field input:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(29,111,196,.12)}
+
+/* EMP CARD */
+.emp-found{
+  background:var(--pr-l);border:1.5px solid var(--ac);
+  border-radius:var(--r);padding:14px;
+  display:flex;align-items:center;gap:12px;
+  display:none;
+}
+.emp-avatar{
+  width:50px;height:50px;border-radius:50%;
+  background:var(--ac);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:800;flex-shrink:0;
+}
+.emp-name{font-size:16px;font-weight:700;color:var(--pr)}
+.emp-dept{font-size:12px;color:var(--text2);margin-top:2px}
+.emp-not-found{
+  background:var(--danger-l);border:1px solid #f5c6c6;
+  border-radius:8px;padding:10px 12px;font-size:13px;
+  color:var(--danger);display:none;
+}
+
+/* GPS */
+.gps-bar{
+  border-radius:8px;padding:10px 12px;
+  display:flex;align-items:center;gap:10px;font-size:12px;
+}
+.gps-bar.loading{background:#f0f4f8;color:var(--text2);border:1px solid var(--border)}
+.gps-bar.ok{background:var(--ok-l);color:#145a32;border:1px solid #a9dfbf}
+.gps-bar.err{background:var(--warn-l);color:#7d5a00;border:1px solid #f9e0a0}
+.gps-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.gps-dot.pulse{background:var(--ok);animation:pulse 1.5s infinite}
+.gps-dot.loading{background:#aaa}
+.gps-dot.err{background:var(--warn)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+
+/* BUTTONS */
+.btn{
+  width:100%;padding:16px;border-radius:var(--r);border:none;
+  font-size:17px;font-weight:800;cursor:pointer;
+  font-family:inherit;transition:all .2s;letter-spacing:.3px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn:active{transform:scale(.97)}
+.btn-attend{background:linear-gradient(135deg,#1a7a40,#22a05a);color:#fff;box-shadow:0 4px 12px rgba(26,122,64,.3)}
+.btn-leave{background:linear-gradient(135deg,#b52b2b,#e03535);color:#fff;box-shadow:0 4px 12px rgba(181,43,43,.3);display:none}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* SUCCESS MSG */
+.result-box{
+  border-radius:var(--r);padding:16px;text-align:center;
+  display:none;animation:slideIn .3s ease;
+}
+.result-box.ok{background:var(--ok-l);border:1.5px solid #a9dfbf}
+.result-box.err{background:var(--danger-l);border:1.5px solid #f5c6c6}
+.result-icon{font-size:32px;margin-bottom:6px}
+.result-text{font-size:14px;font-weight:700;color:var(--pr)}
+.result-time{font-size:12px;color:var(--text2);margin-top:4px}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+
+/* HISTORY */
+.history-item{
+  background:#f8fafc;border:1px solid var(--border);
+  border-radius:8px;padding:10px 12px;margin-bottom:8px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.history-item:last-child{margin-bottom:0}
+.hi-name{font-size:13px;font-weight:700;color:var(--text)}
+.hi-time{font-size:12px;color:var(--text2);margin-top:2px}
+.hi-type{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px}
+.hi-attend{background:var(--ok-l);color:#145a32}
+.hi-leave{background:var(--danger-l);color:#922b21}
+.empty-hist{text-align:center;color:var(--text2);font-size:13px;padding:20px 0}
+
+/* LOADING OVERLAY */
+.loading-ov{
+  position:fixed;inset:0;background:rgba(255,255,255,.85);
+  display:none;align-items:center;justify-content:center;
+  flex-direction:column;gap:12px;z-index:999;
+}
+.loading-ov.on{display:flex}
+.spinner{width:36px;height:36px;border:4px solid var(--border);border-top-color:var(--ac);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-ov p{font-size:14px;color:var(--text2);font-weight:600}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:#0f2d52;color:#fff;padding:12px 20px;border-radius:30px;
+  font-size:13px;font-weight:600;z-index:1000;
+  transition:transform .3s ease;white-space:nowrap;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* TABS */
+.tabs{display:flex;border-bottom:2px solid var(--border);margin-bottom:4px}
+.tab{flex:1;padding:10px;text-align:center;font-size:13px;font-weight:700;color:var(--text2);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .18s}
+.tab.on{color:var(--ac);border-bottom-color:var(--ac)}
+
+.pg{display:none}.pg.on{display:block}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading-ov" id="loadingOv">
+  <div class="spinner"></div>
+  <p id="loadingMsg">جارٍ الاتصال...</p>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <h1>B-Perfect HR</h1>
+    <p>نظام تسجيل الحضور السحابي</p>
+  </div>
+  <div class="logo">⏱</div>
+</div>
+
+<!-- CLOCK -->
+<div class="clock-box">
+  <div class="clock-time" id="clock">00:00:00</div>
+  <div class="clock-date" id="dateDisp">—</div>
+</div>
+
+<!-- TABS -->
+<div style="background:#fff;padding:0 16px;border-bottom:1px solid var(--border)">
+  <div class="tabs">
+    <div class="tab on" onclick="switchTab('checkin')">📋 تسجيل الحضور</div>
+    <div class="tab" onclick="switchTab('history')">📊 سجل اليوم</div>
+  </div>
+</div>
+
+<div class="body">
+
+  <!-- TAB: CHECK IN -->
+  <div class="pg on" id="pg-checkin">
+
+    <div class="card">
+      <div class="card-title">👤 بيانات الموظف</div>
+      <div class="field">
+        <label>رقم الموظف</label>
+        <input type="text" id="empId" placeholder="مثال: EMP-001" oninput="lookupEmp(this.value)" autocomplete="off" autocorrect="off" spellcheck="false">
+      </div>
+      <div style="margin-top:12px">
+        <div class="emp-found" id="empFound">
+          <div class="emp-avatar" id="empInitials">م</div>
+          <div>
+            <div class="emp-name" id="empName">—</div>
+            <div class="emp-dept" id="empDept">—</div>
+          </div>
+        </div>
+        <div class="emp-not-found" id="empNotFound">⚠ رقم الموظف غير موجود</div>
+      </div>
+    </div>
+
+    <div class="gps-bar loading" id="gpsBar">
+      <div class="gps-dot loading" id="gpsDot"></div>
+      <span id="gpsText">جارٍ تحديد موقعك...</span>
+    </div>
+
+    <div class="result-box" id="resultBox">
+      <div class="result-icon" id="resultIcon">✅</div>
+      <div class="result-text" id="resultText">—</div>
+      <div class="result-time" id="resultTime">—</div>
+    </div>
+
+    <button class="btn btn-attend" id="btnAttend" onclick="logAction('حضور')">
+      ✅ تسجيل الحضور
+    </button>
+    <button class="btn btn-leave" id="btnLeave" onclick="logAction('انصراف')">
+      🚪 تسجيل الانصراف
+    </button>
+
+  </div>
+
+  <!-- TAB: HISTORY -->
+  <div class="pg" id="pg-history">
+    <div class="card">
+      <div class="card-title">📊 سجل حضور اليوم</div>
+      <div id="historyList"><div class="empty-hist">جارٍ التحميل...</div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FIREBASE SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-app.js";
+import { getFirestore, collection, addDoc, query, where, orderBy, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.9.0/firebase-firestore.js";
+
+// ===== Firebase Config =====
+const firebaseConfig = {
+  apiKey: "AIzaSyA1-9X-RaRsQBW0dbXauR8dm9Am07tuRp4",
+  authDomain: "be-perfect-68306.firebaseapp.com",
+  projectId: "be-perfect-68306",
+  storageBucket: "be-perfect-68306.firebasestorage.app",
+  messagingSenderId: "568979110271",
+  appId: "1:568979110271:web:df3ef95ec0b837c6d3424a"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// ===== بيانات الموظفين (هنا تضيف موظفيك) =====
+const employees = {
+  'EMP-001': {name:'أحمد محمود', dept:'المبيعات'},
+  'EMP-002': {name:'سارة علي', dept:'المحاسبة'},
+  'EMP-003': {name:'محمد حسن', dept:'الإدارة'},
+  'EMP-004': {name:'نورا خالد', dept:'التسويق'},
+  'EMP-005': {name:'كريم عبدالله', dept:'المستودع'},
+};
+
+// ===== State =====
+let gpsCoords = null;
+let currentEmp = null;
+let checkedIn = false;
+
+// ===== Clock =====
+function updateClock(){
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+  const days = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const now2 = new Date();
+  document.getElementById('dateDisp').textContent = `${days[now2.getDay()]}، ${now2.getDate()} ${months[now2.getMonth()]} ${now2.getFullYear()}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ===== GPS =====
+const gpsBar = document.getElementById('gpsBar');
+const gpsDot = document.getElementById('gpsDot');
+const gpsText = document.getElementById('gpsText');
+
+if(navigator.geolocation){
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      gpsCoords = {lat: pos.coords.latitude, lng: pos.coords.longitude};
+      gpsBar.className = 'gps-bar ok';
+      gpsDot.className = 'gps-dot pulse';
+      gpsText.textContent = `📍 الموقع محدد: ${gpsCoords.lat.toFixed(4)}, ${gpsCoords.lng.toFixed(4)}`;
+    },
+    () => {
+      gpsBar.className = 'gps-bar err';
+      gpsDot.className = 'gps-dot err';
+      gpsText.textContent = '⚠ تعذّر تحديد الموقع — تأكد من إذن الموقع';
+    },
+    {timeout:10000, enableHighAccuracy:true}
+  );
+} else {
+  gpsBar.className = 'gps-bar err';
+  gpsText.textContent = '⚠ الجهاز لا يدعم GPS';
+}
+
+// ===== Lookup Employee =====
+window.lookupEmp = function(val){
+  const key = val.trim().toUpperCase();
+  const found = document.getElementById('empFound');
+  const notFound = document.getElementById('empNotFound');
+  if(employees[key]){
+    const e = employees[key];
+    currentEmp = {id: key, ...e};
+    document.getElementById('empName').textContent = e.name;
+    document.getElementById('empDept').textContent = e.dept;
+    document.getElementById('empInitials').textContent = e.name.charAt(0);
+    found.style.display = 'flex';
+    notFound.style.display = 'none';
+    checkTodayStatus(key);
+  } else if(val.length >= 3){
+    currentEmp = null;
+    found.style.display = 'none';
+    notFound.style.display = 'block';
+  } else {
+    currentEmp = null;
+    found.style.display = 'none';
+    notFound.style.display = 'none';
+  }
+}
+
+// ===== Check today's status =====
+async function checkTodayStatus(empId){
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate()+1);
+
+  try {
+    const q = query(
+      collection(db,'attendance'),
+      where('empId','==',empId),
+      where('timestamp','>=',today),
+      where('timestamp','<',tomorrow),
+      orderBy('timestamp','desc')
+    );
+    const snap = await getDocs(q);
+    const btnAttend = document.getElementById('btnAttend');
+    const btnLeave = document.getElementById('btnLeave');
+    const resultBox = document.getElementById('resultBox');
+
+    if(!snap.empty){
+      const last = snap.docs[0].data();
+      if(last.type === 'حضور'){
+        checkedIn = true;
+        btnAttend.style.display = 'none';
+        btnLeave.style.display = 'flex';
+        resultBox.className = 'result-box ok';
+        resultBox.style.display = 'block';
+        document.getElementById('resultIcon').textContent = '✅';
+        document.getElementById('resultText').textContent = 'تم تسجيل الحضور مسبقاً';
+        document.getElementById('resultTime').textContent = `وقت الحضور: ${last.timeStr}`;
+      } else {
+        checkedIn = false;
+        btnAttend.style.display = 'flex';
+        btnLeave.style.display = 'none';
+        resultBox.className = 'result-box ok';
+        resultBox.style.display = 'block';
+        document.getElementById('resultIcon').textContent = '🚪';
+        document.getElementById('resultText').textContent = 'تم تسجيل الانصراف مسبقاً';
+        document.getElementById('resultTime').textContent = `وقت الانصراف: ${last.timeStr}`;
+      }
+    } else {
+      checkedIn = false;
+      btnAttend.style.display = 'flex';
+      btnLeave.style.display = 'none';
+      resultBox.style.display = 'none';
+    }
+  } catch(e){
+    console.log('checkStatus error:', e);
+  }
+}
+
+// ===== Log Action =====
+window.logAction = async function(type){
+  if(!currentEmp){ showToast('أدخل رقم موظف صحيح أولاً'); return; }
+
+  showLoading(type === 'حضور' ? 'جارٍ تسجيل الحضور...' : 'جارٍ تسجيل الانصراف...');
+
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const timeStr = `${h}:${m}`;
+
+  try {
+    await addDoc(collection(db,'attendance'),{
+      empId: currentEmp.id,
+      empName: currentEmp.name,
+      dept: currentEmp.dept,
+      type: type,
+      timestamp: now,
+      timeStr: timeStr,
+      date: now.toLocaleDateString('ar-EG'),
+      lat: gpsCoords ? gpsCoords.lat : null,
+      lng: gpsCoords ? gpsCoords.lng : null,
+      gpsStr: gpsCoords ? `${gpsCoords.lat.toFixed(5)}, ${gpsCoords.lng.toFixed(5)}` : 'غير محدد',
+    });
+
+    hideLoading();
+
+    const resultBox = document.getElementById('resultBox');
+    const btnAttend = document.getElementById('btnAttend');
+    const btnLeave = document.getElementById('btnLeave');
+
+    if(type === 'حضور'){
+      resultBox.className = 'result-box ok';
+      document.getElementById('resultIcon').textContent = '✅';
+      document.getElementById('resultText').textContent = `تم تسجيل حضور ${currentEmp.name}`;
+      document.getElementById('resultTime').textContent = `الوقت: ${timeStr} — 📍 ${gpsCoords ? gpsCoords.lat.toFixed(4)+', '+gpsCoords.lng.toFixed(4) : 'غير محدد'}`;
+      btnAttend.style.display = 'none';
+      btnLeave.style.display = 'flex';
+      checkedIn = true;
+    } else {
+      resultBox.className = 'result-box ok';
+      document.getElementById('resultIcon').textContent = '🚪';
+      document.getElementById('resultText').textContent = `تم تسجيل انصراف ${currentEmp.name}`;
+      document.getElementById('resultTime').textContent = `الوقت: ${timeStr} — 📍 ${gpsCoords ? gpsCoords.lat.toFixed(4)+', '+gpsCoords.lng.toFixed(4) : 'غير محدد'}`;
+      btnAttend.style.display = 'flex';
+      btnLeave.style.display = 'none';
+      checkedIn = false;
+    }
+    resultBox.style.display = 'block';
+    showToast(`✅ تم تسجيل ${type} بنجاح`);
+
+  } catch(err){
+    hideLoading();
+    console.error(err);
+    const resultBox = document.getElementById('resultBox');
+    resultBox.className = 'result-box err';
+    document.getElementById('resultIcon').textContent = '❌';
+    document.getElementById('resultText').textContent = 'حدث خطأ في الاتصال';
+    document.getElementById('resultTime').textContent = 'تأكد من الإنترنت وحاول مرة أخرى';
+    resultBox.style.display = 'block';
+  }
+}
+
+// ===== History =====
+function loadHistory(){
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate()+1);
+
+  const q = query(
+    collection(db,'attendance'),
+    where('timestamp','>=',today),
+    where('timestamp','<',tomorrow),
+    orderBy('timestamp','desc')
+  );
+
+  onSnapshot(q, snap => {
+    const list = document.getElementById('historyList');
+    if(snap.empty){
+      list.innerHTML = '<div class="empty-hist">لا يوجد حضور مسجل اليوم</div>';
+      return;
+    }
+    list.innerHTML = snap.docs.map(d => {
+      const r = d.data();
+      return `<div class="history-item">
+        <div>
+          <div class="hi-name">${r.empName}</div>
+          <div class="hi-time">${r.dept} · ${r.timeStr}</div>
+        </div>
+        <span class="hi-type ${r.type==='حضور'?'hi-attend':'hi-leave'}">${r.type}</span>
+      </div>`;
+    }).join('');
+  });
+}
+loadHistory();
+
+// ===== Tabs =====
+window.switchTab = function(tab){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('pg-'+tab).classList.add('on');
+  event.target.classList.add('on');
+}
+
+// ===== Helpers =====
+function showLoading(msg){
+  document.getElementById('loadingMsg').textContent = msg;
+  document.getElementById('loadingOv').classList.add('on');
+}
+function hideLoading(){
+  document.getElementById('loadingOv').classList.remove('on');
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+hideLoading();
+</script>
+</body>
+</html>
